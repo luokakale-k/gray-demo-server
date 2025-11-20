@@ -5,15 +5,41 @@ server:
 
 spring:
   application:
-    name: gray-demo          # 应用名称，方便日志和注册中心识别
+    name: gray-center        # 应用名称，方便日志和注册中心识别
   profiles:
     active: dev              # 激活的配置文件
 
   datasource:
-    url: jdbc:mysql://localhost:3306/gray_release?useSSL=false&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: root
-    password: 123456
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    dynamic:
+      primary: gray                # 默认数据源 gray
+      strict: false                # 若未匹配数据源时是否抛异常（默认 false 即回退 primary）
+      datasource:
+        gray:
+          url: jdbc:mysql://localhost:3306/gray_release?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+          username: root
+          password: 123456
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          type: com.zaxxer.hikari.HikariDataSource     # ✅ 推荐 Hikari
+          hikari:
+            maximum-pool-size: 10
+            minimum-idle: 3
+            idle-timeout: 30000
+            connection-timeout: 20000
+            max-lifetime: 1800000
+
+        sso:
+          url: jdbc:mysql://localhost:3306/sso_demo?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai
+          username: root
+          password: 123456
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          type: com.zaxxer.hikari.HikariDataSource
+          hikari:
+            maximum-pool-size: 5
+            minimum-idle: 2
+            idle-timeout: 30000
+            connection-timeout: 20000
+            max-lifetime: 1800000
+
 
   redis:
     host: localhost          # Redis 地址
@@ -39,3 +65,10 @@ logging:
     org.example.gray.graydemo: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} : %msg%n"
+
+gray:
+  app-id: gray-center
+
+jwt:
+  secret: sso-secret-key-ThisSecretMustBeAtLeast32BytesLong!!
+  expire-hours: 2

@@ -79,6 +79,20 @@ public class RedisUtils {
         }
     }
 
+    /**
+     * 判断 key 是否存在
+     */
+    public boolean hasKey(String key) {
+        try {
+            Boolean exist = redisTemplate.hasKey(key);
+            return exist != null && exist;
+        } catch (Exception e) {
+            log.error("[Redis] EXISTS 失败 key={} err={}", key, e.getMessage(), e);
+            return false;
+        }
+    }
+
+
     /** 设置过期时间（秒） */
     public void expire(String key, long ttlSeconds) {
         try {

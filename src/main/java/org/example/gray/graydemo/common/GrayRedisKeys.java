@@ -58,6 +58,16 @@ public final class GrayRedisKeys {
         return ns("gray", "audit", "stream", norm(projectCode));
     }
 
+    /** 用户登录态 Key */
+    public static String userLogin(Long userId) {
+        return ns("gray", "user", "login", String.valueOf(userId));
+    }
+
+    /** 用户登出时间 Key（用于单点退出） */
+    public static String userLogout(Long userId) {
+        return ns("sso", "user", "logout", String.valueOf(userId));
+    }
+
 
     // ----------------- 工具方法 -----------------
 
